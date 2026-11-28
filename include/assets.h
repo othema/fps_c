@@ -9,7 +9,13 @@
 typedef uint16_t ModelID;
 #define MODEL_NONE ((ModelID)UINT16_MAX)
 
-typedef enum { TEXTURE_ROAD, TEXTURE_BUILDING, TEXTURE_COUNT } TextureID;
+typedef enum {
+	TEXTURE_ROAD,
+	TEXTURE_BUILDING,
+	TEXTURE_CAR,
+
+	TEXTURE_COUNT
+} TextureID;
 
 typedef enum {
 	POOL_ROAD_STRAIGHT,
@@ -17,7 +23,10 @@ typedef enum {
 	POOL_ROAD_INTERSECTION,
 	POOL_ROAD_CROSSROADS,
 	POOL_ROAD_END,
+
 	POOL_BUILDING,
+
+	POOL_CAR,
 
 	POOL_COUNT
 } AssetPoolID;

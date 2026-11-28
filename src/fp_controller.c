@@ -3,7 +3,6 @@
 #include <math.h>
 #include <raylib.h>
 #include <raymath.h>
-#include <stdio.h>
 
 static void fpc_move(FPController *fpc);
 static void fpc_rotate(FPController *fpc);
@@ -11,7 +10,6 @@ static void fpc_rotate(FPController *fpc);
 static void fpc_move_xz(FPController *fpc, float *dt);
 static void fpc_move_y(FPController *fpc, float *dt);
 
-static char get_map_height(FPController *fpc);
 static inline float get_feet_height(FPController *fpc);
 
 void fp_controller_init(FPController *fpc) {
@@ -117,19 +115,6 @@ static void fpc_rotate(FPController *fpc) {
 
 	fpc->cam.target = Vector3Add(fpc->cam.position, forward);
 }
-
-// // Get height of block player is standing on
-// static char get_map_height(FPController *fpc, Map *map) {
-// 	int x = roundf(fpc->cam.position.x);
-// 	int z = roundf(fpc->cam.position.z);
-
-// 	if (x < 0 || z < 0) return 0;
-
-// 	// Assume a map data point is 1x1x1 block in game
-// 	size_t idx = z * map->map_row_size + x;
-
-// 	return map->data[idx];
-// }
 
 static inline float get_feet_height(FPController *fpc) {
 	return fpc->cam.position.y - fpc->hitbox.y;

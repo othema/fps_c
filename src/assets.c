@@ -13,7 +13,8 @@ typedef struct { const char *path; } TextureDescriptor;
 
 static const TextureDescriptor TEXTURE_DESCRIPTORS[] = {
 	[TEXTURE_ROAD] = { "assets/kenney_roads/Models/GLB format/Textures/variation-a.png" },
-	[TEXTURE_BUILDING] = { "assets/kenney_city/Models/GLB format/Textures/variation-b.png" }
+	[TEXTURE_BUILDING] = { "assets/kenney_city/Models/GLB format/Textures/variation-b.png" },
+	[TEXTURE_CAR] = { "assets/kenney_cars/Models/GLB format/Textures/colormap.png" }
 };
 
 static const ModelDescriptor MODEL_DESCRIPTORS[] = {
@@ -37,7 +38,10 @@ static const ModelDescriptor MODEL_DESCRIPTORS[] = {
 	{ "assets/kenney_city/Models/GLB format/building-skyscraper-b.glb", POOL_BUILDING, TEXTURE_BUILDING },
 	{ "assets/kenney_city/Models/GLB format/building-skyscraper-c.glb", POOL_BUILDING, TEXTURE_BUILDING },
 	{ "assets/kenney_city/Models/GLB format/building-skyscraper-d.glb", POOL_BUILDING, TEXTURE_BUILDING },
-	{ "assets/kenney_city/Models/GLB format/building-skyscraper-e.glb", POOL_BUILDING, TEXTURE_BUILDING }
+	{ "assets/kenney_city/Models/GLB format/building-skyscraper-e.glb", POOL_BUILDING, TEXTURE_BUILDING },
+
+	// Cars
+	{ "assets/kenney_cars/Models/GLB format/sedan.glb", POOL_CAR, TEXTURE_CAR }
 };
 
 bool assets_load(Assets *a) {

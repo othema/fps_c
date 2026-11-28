@@ -1,24 +1,26 @@
 #include "app.h"
 #include "assets.h"
 #include "fp_controller.h"
-
 #include "map/mapgen.h"
 #include "map/render.h"
+#include "entity.h"
+#include "entities/vehicle.h"
 
 #include <raylib.h>
 #include <raymath.h>
-#include <stdio.h>
 
 #define WINDOW_W 1200
 #define WINDOW_H 800
 #define FPS 120
 
-#define MODEL_SCALE 10.0f
+#define MODEL_SCALE 1.0f
 
 static void app_update(App *a);
 static void app_render(App *a);
 
-Map *map;
+Map *map;  // TODO: Move to global App struct
+
+Entity car;
 
 void app_init(App *a) {
 	SetTraceLogLevel(LOG_ERROR);
@@ -34,6 +36,11 @@ void app_init(App *a) {
 	DisableCursor();
 
 	map = mapgen(3, 32, &a->assets, MODEL_SCALE);
+
+	car.position = (Vector3){ 0, 0, 0 };
+	car.size = (Vector3){ 1, 1, 1 };
+
+	entity_vehicle_init(&car, &a->assets, (Vector3){ 0, 0, 0 });
 }
 
 void app_run(App *a) {
@@ -44,6 +51,8 @@ void app_run(App *a) {
 }
 
 void app_quit(App *a) {
+	entity_free_data(&car);
+
 	map_free(map);
 	assets_free(&a->assets);
 
@@ -53,6 +62,8 @@ void app_quit(App *a) {
 // In-app functions
 
 static void app_update(App *a) {
+	entity_update(&car, a);
+
 	fp_controller_update(&a->fpc);
 }
 
@@ -61,11 +72,18 @@ static void app_render(App *a) {
 
 	ClearBackground(WHITE);
 
+
 	BeginMode3D(a->fpc.cam);
 
-	map_render((Vector3){ 0, 0, 0}, map, &a->assets);
+	// map_render((Vector3){ 0, 0, 0}, map, &a->assets);
+
+	DrawGrid(20, 1);
+
+	entity_render(&car, a);
 
 	EndMode3D();
+
+	entity_render_2d(&car, a);
 
 	DrawFPS(10, 10);
 	DrawText(

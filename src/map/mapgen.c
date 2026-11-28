@@ -13,7 +13,7 @@
 
 static MapTile* generate_layout(size_t size);
 static void generate_roads(Map *m, Assets *a);
-static inline MapTile get_rel_tile(size_t map_size, MapTile *tiles, size_t x, size_t z, size_t dx, size_t dz);
+static inline MapTile get_rel_tile(Map *m, uint8_t x, uint8_t z, uint8_t dx, uint8_t dz);
 static inline MapTile tile_at(size_t map_size, MapTile *tiles, size_t x, size_t z);
 static void generate_buildings(Map *m, Assets *a);
 
@@ -72,10 +72,10 @@ static void generate_roads(Map *m, Assets *a) {
 
 				// Get adjacent tiles
 				bool adj[4] = {
-					get_rel_tile(m->size, m->tiles, x, z, 0, 1) == TILE_ROAD,   // Right (+Z)
-					get_rel_tile(m->size, m->tiles, x, z, 0, -1) == TILE_ROAD,  // Left (-Z)
-					get_rel_tile(m->size, m->tiles, x, z, 1, 0) == TILE_ROAD,   // Up (+X)
-					get_rel_tile(m->size, m->tiles, x, z, -1, 0) == TILE_ROAD   // Down (-X)
+					get_rel_tile(m, x, z, 0, 1) == TILE_ROAD,   // Right (+Z)
+					get_rel_tile(m, x, z, 0, -1) == TILE_ROAD,  // Left (-Z)
+					get_rel_tile(m, x, z, 1, 0) == TILE_ROAD,   // Up (+X)
+					get_rel_tile(m, x, z, -1, 0) == TILE_ROAD   // Down (-X)
 				};
 
 				size_t connections = 0;
@@ -133,11 +133,11 @@ static void generate_roads(Map *m, Assets *a) {
 	}
 }
 
-static inline MapTile get_rel_tile(size_t map_size, MapTile *tiles, size_t x, size_t z, size_t dx, size_t dz) {
+static inline MapTile get_rel_tile(Map *m, uint8_t x, uint8_t z, uint8_t dx, uint8_t dz) {
 	x += dx;
 	z += dz;
 
-	return tile_at(map_size, tiles, x, z);
+	return tile_at(m->size, m->tiles, x, z);
 }
 
 static MapTile* generate_layout(size_t size) {
@@ -161,8 +161,8 @@ static MapTile* generate_layout(size_t size) {
 		roads_x[i] = i * step + GetRandomValue(-jitter, jitter);
 		roads_z[i] = i * step + GetRandomValue(-jitter, jitter);
 
-		if (roads_x[i] < 0 || roads_x[i] >= size) roads_x[i] = 0;
-		if (roads_z[i] < 0 || roads_z[i] >= size) roads_z[i] = 0;
+		if (roads_x[i] >= size) roads_x[i] = 0;
+		if (roads_z[i] >= size) roads_z[i] = 0;
 	}
 
 	// Paint road lines onto map
@@ -188,8 +188,8 @@ void map_free(Map *map) {
 }
 
 static inline MapTile tile_at(size_t map_size, MapTile *tiles, size_t x, size_t z) {
-	if (x < 0 || x >= map_size) return TILE_EMPTY;
-	if (z < 0 || z >= map_size) return TILE_EMPTY;
+	if (x >= map_size) return TILE_EMPTY;
+	if (z >= map_size) return TILE_EMPTY;
 
 	return tiles[z * map_size + x];
 }
