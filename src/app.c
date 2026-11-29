@@ -1,17 +1,14 @@
 #include "app.h"
 #include "assets.h"
-#include "fp_controller.h"
 #include "map/mapgen.h"
 #include "map/render.h"
 #include "entity.h"
+
+#include "entities/player.h"
 #include "entities/vehicle.h"
 
 #include <raylib.h>
 #include <raymath.h>
-
-#define WINDOW_W 1200
-#define WINDOW_H 800
-#define FPS 120
 
 #define MODEL_SCALE 1.0f
 
@@ -31,16 +28,24 @@ void app_init(App *a) {
 	// Load assets
 	assets_load(&a->assets);
 
-	fp_controller_init(&a->fpc);
+	// Camera init
+	a->cam.position = (Vector3){ 0.0f, 4.0f, 4.0f };
+	a->cam.target = (Vector3){ 0.0f, 0.0f, 0.0f };
+	a->cam.up = (Vector3){ 0.0f, 1.0f, 0.0f };
+	a->cam.fovy = CAM_FOV;
+	a->cam.projection = CAMERA_PERSPECTIVE;
+	UpdateCamera(&a->cam, CAMERA_CUSTOM);
+
+	// Initiate player
+	entity_player_init(&a->player, (Vector3){ 0, 0, 0 });
+	a->cam_owner = &a->player;
+
+	entity_vehicle_init(&car, &a->assets, (Vector3){ 0, 0, 0 });
 
 	DisableCursor();
 
 	map = mapgen(3, 32, &a->assets, MODEL_SCALE);
 
-	car.position = (Vector3){ 0, 0, 0 };
-	car.size = (Vector3){ 1, 1, 1 };
-
-	entity_vehicle_init(&car, &a->assets, (Vector3){ 0, 0, 0 });
 }
 
 void app_run(App *a) {
@@ -64,7 +69,8 @@ void app_quit(App *a) {
 static void app_update(App *a) {
 	entity_update(&car, a);
 
-	fp_controller_update(&a->fpc);
+	if (a->cam_owner == &a->player)
+		entity_update(&a->player, a);
 }
 
 static void app_render(App *a) {
@@ -73,7 +79,7 @@ static void app_render(App *a) {
 	ClearBackground(WHITE);
 
 
-	BeginMode3D(a->fpc.cam);
+	BeginMode3D(a->cam);
 
 	// map_render((Vector3){ 0, 0, 0}, map, &a->assets);
 
@@ -87,7 +93,7 @@ static void app_render(App *a) {
 
 	DrawFPS(10, 10);
 	DrawText(
-		TextFormat("x,y,z: (%.1f, %.1f, %.1f)", a->fpc.cam.position.x, a->fpc.cam.position.y, a->fpc.cam.position.z),
+		TextFormat("x,y,z: (%.1f, %.1f, %.1f)", a->cam.position.x, a->cam.position.y, a->cam.position.z),
 		10, 31, 20, BLACK
 	);
 
